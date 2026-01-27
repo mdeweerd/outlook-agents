@@ -56,7 +56,7 @@ def process_email(email: object, crew: Crew) -> None:
         logging.info(f"Processing email: {email.Subject}")
 
         email_input = {
-            "date": email.ReceivedTime,
+            "date": str(email.ReceivedTime),
             "subject": email.Subject,
             "sender": email.SenderEmailAddress,
             "body": extract_clean_body(email)
