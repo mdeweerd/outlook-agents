@@ -3,7 +3,7 @@ import logging
 import json
 from crewai import Crew
 from crew import OutlookAgentsCrew
-from utils.outlook_connector import get_inboxes, get_unread_emails, create_draft_reply
+from utils.outlook_connector import get_inboxes, get_unread_emails, create_draft_reply, mark_email_as_reviewed
 import os
 from utils.ollama_installer import start_ollama_model
 from config.config import POLLING_INTERVAL, USER_IDENTITY
