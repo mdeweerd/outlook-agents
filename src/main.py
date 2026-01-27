@@ -12,7 +12,7 @@ import unicodedata
 
 os.environ["LITELLM_SUPPRESS_PROVIDER_LIST"] = "true"
 os.environ["CREWAI_DISABLE_TELEMETRY"] = "true"
-os.environ["OTEL_SDK_DISABLED"] = "true"   
+os.environ["OTEL_SDK_DISABLED"] = "true"
 os.environ["LITELLM_TELEMETRY"] = "false"
 
 
@@ -56,7 +56,7 @@ def process_email(email: object, crew: Crew) -> None:
         logging.info(f"Processing email: {email.Subject}")
 
         email_input = {
-            "date": email.Date,
+            "date": email.ReceivedTime,
             "subject": email.Subject,
             "sender": email.SenderEmailAddress,
             "body": extract_clean_body(email)
