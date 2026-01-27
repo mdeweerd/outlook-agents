@@ -7,11 +7,14 @@ from utils.outlook_connector import get_inboxes, get_unread_emails, create_draft
 import os
 from utils.ollama_installer import start_ollama_model
 from config.config import POLLING_INTERVAL, USER_IDENTITY
-from utils.folder_utils import ensure_reviewed_folder
 from bs4 import BeautifulSoup
 import unicodedata
 
 os.environ["LITELLM_SUPPRESS_PROVIDER_LIST"] = "true"
+os.environ["CREWAI_DISABLE_TELEMETRY"] = "true"
+os.environ["OTEL_SDK_DISABLED"] = "true"   
+os.environ["LITELLM_TELEMETRY"] = "false"
+
 
 # Configure logging
 logging.basicConfig(
@@ -42,7 +45,7 @@ def extract_clean_body(email):
 
 def process_email(email: object, crew: Crew) -> None:
     """
-    results(CrewOutput) attr: 
+    results(CrewOutput) attr:
         raw: A string containing the raw output of the crew (default format)
         pydantic: An optional Pydantic model object for structured output
         json_dict: An optional dictionary representing JSON output
@@ -53,6 +56,7 @@ def process_email(email: object, crew: Crew) -> None:
         logging.info(f"Processing email: {email.Subject}")
 
         email_input = {
+            "date": email.Date,
             "subject": email.Subject,
             "sender": email.SenderEmailAddress,
             "body": extract_clean_body(email)
@@ -76,10 +80,9 @@ def process_email(email: object, crew: Crew) -> None:
             draft = create_draft_reply(email, json_output["generate_response"])
         logging.info(f"Draft created: {draft.Subject}")
 
-        folder = ensure_reviewed_folder(email)
-        email.Move(folder)
-        
-        logging.info("Moved email to Reviewed folder")
+        mark_email_as_reviewed(email)
+
+        logging.info("Marked email as Reviewed")
     except Exception as e:
         logging.exception(f"Error processing email {email.Subject}: {str(e)}")
 
