@@ -42,7 +42,7 @@ def get_inboxes():
 
 def get_unread_emails():
     """
-    Retrieves unread emails from all Inboxes, excluding those in 'Reviewed' folders.
+    Retrieves unread emails from all Inboxes, excluding those with the 'Reviewed' category.
     """
     unread = []
     inboxes = get_inboxes()
@@ -51,7 +51,7 @@ def get_unread_emails():
             messages = inbox.Items
             for msg in messages:
                 try:
-                    if msg.Unread and msg.Parent.Name != "Reviewed":
+                    if msg.Unread and "Reviewed" not in msg.Categories:
                         unread.append(msg)
                 except Exception:
                     continue
@@ -84,6 +84,17 @@ def get_sent_emails(limit=50):
         except Exception:
             continue
     return sent_bodies
+
+def mark_email_as_reviewed(email):
+    """
+    Marks the given email as reviewed by adding the 'Reviewed' category.
+    """
+    if "Reviewed" not in email.Categories:
+        if email.Categories:
+            email.Categories += ", Reviewed"
+        else:
+            email.Categories = "Reviewed"
+        email.Save()
 
 if __name__ == "__main__":
     # Quick test to verify connection and retrieve unread email count.
